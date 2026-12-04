@@ -5,7 +5,132 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="卡皮巴拉行动网页试玩">
   <title>卡皮巴拉行动 · 网页试玩</title>
-  <link rel="stylesheet" href="player.css">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, "Microsoft YaHei", sans-serif;
+      background: #1d2119;
+      color: #faf5df;
+    }
+
+    body {
+      margin: 0;
+      min-width: 280px;
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+    }
+
+    .player {
+      width: min(100vw, calc((100vh - 3.4rem) * 1.6));
+      width: min(100vw, calc((100dvh - 3.4rem) * 1.6));
+    }
+
+    .screen {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 8 / 5;
+      background: #231f20;
+      overflow: hidden;
+    }
+
+    .screen:fullscreen {
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background: #231f20;
+    }
+
+    canvas:focus-visible,
+    button:focus-visible {
+      outline: 2px solid #f2d282;
+      outline-offset: -3px;
+    }
+
+    .loading {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: .8rem;
+      padding: 1rem;
+      text-align: center;
+      background: radial-gradient(ellipse at top, #4e5d38, #232719 68%);
+    }
+
+    .loading[hidden], button[hidden] {
+      display: none;
+    }
+
+    .loading strong {
+      font-size: clamp(1.25rem, 4vw, 2.4rem);
+    }
+
+    .loading p, .controls p {
+      margin: 0;
+    }
+
+    progress {
+      width: min(15rem, 64vw);
+      height: .65rem;
+      accent-color: #efcb72;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: .25rem .75rem;
+      min-height: 3.4rem;
+      padding: .35rem .7rem;
+      font-size: clamp(.68rem, 2vw, .84rem);
+    }
+
+    .controls p {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .15rem .6rem;
+    }
+
+    .controls span {
+      white-space: nowrap;
+    }
+
+    button, kbd {
+      color: inherit;
+      border: 1px solid #766e50;
+      background: #343a29;
+      border-radius: 5px;
+    }
+
+    kbd {
+      padding: .04rem .25rem;
+    }
+
+    button {
+      padding: .35rem .65rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    button:disabled {
+      opacity: .55;
+      cursor: default;
+    }
+  </style>
 </head>
 <body>
   <main class="player">
