@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="卡皮巴拉行动网页试玩">
+  <title>卡皮巴拉行动 · 网页试玩</title>
+  <link rel="stylesheet" href="player.css">
+</head>
+<body>
+  <main class="player">
+    <div class="screen" id="screen">
+      <canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="卡皮巴拉行动游戏画面"></canvas>
+      <div class="loading" id="loading" role="status" aria-live="polite">
+        <strong>卡皮巴拉行动</strong>
+        <p id="loading-message">正在加载游戏</p>
+        <progress id="loading-progress" value="0" max="1" aria-label="游戏加载进度"></progress>
+        <button id="retry" type="button" hidden>重新加载</button>
+      </div>
+    </div>
+    <footer class="controls">
+      <p><kbd>W A S D</kbd> 移动 <span><kbd>F</kbd> 交互</span> <span><kbd>Tab</kbd> 查看任务</span></p>
+      <button id="fullscreen" type="button" disabled>全屏</button>
+    </footer>
+  </main>
+  <script src="player.js" defer></script>
+</body>
+</html>
