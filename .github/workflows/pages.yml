@@ -7,30 +7,62 @@ on:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: github-pages
   cancel-in-progress: false
 
 jobs:
-  publish:
+  package:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
+    timeout-minutes: 10
+    outputs:
+      artifact_name: ${{ steps.artifact.outputs.name }}
     steps:
       - uses: actions/checkout@v6
-      - uses: actions/configure-pages@v5
       - name: Restore the Unity data file
         run: |
           cat site/Build/WebGL.data.unityweb.part-* > site/Build/WebGL.data.unityweb
           sha256sum --check game-data.sha256
           rm -- site/Build/WebGL.data.unityweb.part-*
+      - name: Identify this Pages artifact
+        id: artifact
+        run: echo "name=github-pages-${GITHUB_RUN_ATTEMPT}" >> "$GITHUB_OUTPUT"
       - uses: actions/upload-pages-artifact@v4
         with:
+          name: ${{ steps.artifact.outputs.name }}
           path: site
+
+  publish:
+    needs: package
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - uses: actions/configure-pages@v5
+      - name: Wait for the Pages artifact
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ARTIFACT_NAME: ${{ needs.package.outputs.artifact_name }}
+        run: |
+          for attempt in {1..10}; do
+            count=$(gh api --method GET \
+              "repos/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}/artifacts" \
+              -f "name=$ARTIFACT_NAME" --jq '.total_count') || count=0
+            if [ "$count" = 1 ]; then
+              exit 0
+            fi
+            sleep 4
+          done
+          echo 'The uploaded Pages artifact did not become available.' >&2
+          exit 1
       - uses: actions/deploy-pages@v4
         id: publish
+        with:
+          artifact_name: ${{ needs.package.outputs.artifact_name }}
