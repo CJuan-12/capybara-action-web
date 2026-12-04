@@ -27,19 +27,21 @@ function loadingFailed(error) {
   console.error(error);
 }
 
+const gameVersion = "0.1.1";
+const buildUrl = name => "Build/" + name + "?v=" + gameVersion;
 const loader = document.createElement("script");
-loader.src = "Build/WebGL.loader.js";
+loader.src = buildUrl("WebGL.loader.js");
 loader.addEventListener("error", loadingFailed);
 loader.addEventListener("load", async () => {
   try {
     await createUnityInstance(canvas, {
-      dataUrl: "Build/WebGL.data.unityweb",
-      frameworkUrl: "Build/WebGL.framework.js.unityweb",
-      codeUrl: "Build/WebGL.wasm.unityweb",
+      dataUrl: buildUrl("WebGL.data.unityweb"),
+      frameworkUrl: buildUrl("WebGL.framework.js.unityweb"),
+      codeUrl: buildUrl("WebGL.wasm.unityweb"),
       streamingAssetsUrl: "StreamingAssets",
       companyName: "Capybara Action",
       productName: "Capybara Action",
-      productVersion: "0.1.0",
+      productVersion: gameVersion,
       devicePixelRatio: Math.min(window.devicePixelRatio, 1.5),
     }, fraction => {
       progressBar.value = fraction;
