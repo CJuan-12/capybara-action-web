@@ -13,8 +13,8 @@
     :root {
       color-scheme: dark;
       font-family: system-ui, "Microsoft YaHei", sans-serif;
-      background: #1d2119;
-      color: #faf5df;
+      background: #0a2933;
+      color: #fff2d3;
     }
 
     body {
@@ -37,6 +37,7 @@
       aspect-ratio: 8 / 5;
       background: #231f20;
       overflow: hidden;
+      container-type: inline-size;
     }
 
     .screen:fullscreen {
@@ -62,30 +63,120 @@
       position: absolute;
       inset: 0;
       display: grid;
-      place-content: center;
-      justify-items: center;
-      gap: .8rem;
-      padding: 1rem;
-      text-align: center;
-      background: radial-gradient(ellipse at top, #4e5d38, #232719 68%);
+      place-items: end center;
+      padding: .8rem 1rem clamp(.8rem, 4.5cqw, 2.5rem);
+      background: #143a41;
+      isolation: isolate;
+      transition: opacity 320ms ease-out, visibility 0s;
     }
 
-    .loading[hidden], button[hidden] {
+    .loading.is-ready {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition-delay: 0s, 320ms;
+    }
+
+    .loading h1,
+    .loading::before {
+      position: absolute;
+      inset: 0;
+    }
+
+    .loading h1 {
+      z-index: -2;
+      margin: 0;
+    }
+
+    .loading-art {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center;
+      animation: drift-in 16s ease-out both;
+    }
+
+    .loading::before {
+      z-index: -1;
+      content: "";
+      background: linear-gradient(0deg, #082d39e6, #082d3980 14%, transparent 36%);
+    }
+
+    @keyframes drift-in {
+      to { transform: scale(1.033); }
+    }
+
+    .loading-content {
+      width: min(66cqw, 20rem);
+    }
+
+    .loading-meta {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .35rem;
+      margin-bottom: .5rem;
+      font-size: clamp(.75rem, 2.25cqw, .95rem);
+      font-weight: 650;
+      text-shadow: 0 2px 5px #082d39;
+    }
+
+    #loading-percent {
+      color: #ffdc95;
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+    }
+
+    [hidden] {
       display: none;
-    }
-
-    .loading strong {
-      font-size: clamp(1.25rem, 4vw, 2.4rem);
     }
 
     .loading p, .controls p {
       margin: 0;
     }
 
-    progress {
-      width: min(15rem, 64vw);
-      height: .65rem;
-      accent-color: #efcb72;
+    #loading-progress:not([hidden]) {
+      display: block;
+      width: 100%;
+      height: .55rem;
+      appearance: none;
+      overflow: hidden;
+      border: 1px solid #ead59895;
+      border-radius: 999px;
+      background: #092f41;
+      box-shadow: 0 2px 0 #062d39;
+    }
+
+    #loading-progress::-webkit-progress-bar {
+      background: transparent;
+    }
+
+    #loading-progress::-webkit-progress-value {
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f5a641, #ffe491);
+      transition: width 220ms ease-out;
+    }
+
+    #loading-progress::-moz-progress-bar {
+      border-radius: 999px;
+      background: linear-gradient(90deg, #f5a641, #ffe491);
+    }
+
+    #retry {
+      margin-top: .25rem;
+      padding: .5rem .85rem;
+      border: 0;
+      border-radius: .4rem;
+      background: #ffd28d;
+      color: #263523;
+      font: inherit;
+      font-size: .8rem;
+      font-weight: 700;
+    }
+
+    #retry:focus-visible {
+      outline-offset: 3px;
     }
 
     .controls {
@@ -111,8 +202,8 @@
 
     button, kbd {
       color: inherit;
-      border: 1px solid #766e50;
-      background: #343a29;
+      border: 1px solid #4b6f70;
+      background: #183c48;
       border-radius: 5px;
     }
 
@@ -130,17 +221,32 @@
       opacity: .55;
       cursor: default;
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .loading, .loading.is-ready, #loading-progress::-webkit-progress-value {
+        transition: none;
+      }
+
+      .loading-art {
+        animation: none;
+      }
+    }
   </style>
 </head>
 <body>
   <main class="player">
     <div class="screen" id="screen">
-      <canvas id="unity-canvas" width="960" height="600" tabindex="0" aria-label="卡皮巴拉行动游戏画面"></canvas>
-      <div class="loading" id="loading" role="status" aria-live="polite">
-        <strong>卡皮巴拉行动</strong>
-        <p id="loading-message">正在加载游戏</p>
-        <progress id="loading-progress" value="0" max="1" aria-label="游戏加载进度"></progress>
-        <button id="retry" type="button" hidden>重新加载</button>
+      <canvas id="unity-canvas" width="960" height="600" tabindex="-1" aria-label="卡皮巴拉行动游戏画面"></canvas>
+      <div class="loading" id="loading">
+        <h1><img class="loading-art" src="forest-loading.webp" alt="卡皮巴拉行动！" fetchpriority="high"></h1>
+        <div class="loading-content">
+          <div class="loading-meta">
+            <p id="loading-message" role="status">正在加载游戏</p>
+            <span id="loading-percent" aria-hidden="true">0%</span>
+          </div>
+          <progress id="loading-progress" value="0" max="1" aria-label="游戏加载进度"></progress>
+          <button id="retry" type="button" hidden>重新加载</button>
+        </div>
       </div>
     </div>
     <footer class="controls">
@@ -148,6 +254,6 @@
       <button id="fullscreen" type="button" disabled>全屏</button>
     </footer>
   </main>
-  <script src="player.js?v=0.1.1" defer></script>
+  <script src="player.js?v=forest-loading" defer></script>
 </body>
 </html>
